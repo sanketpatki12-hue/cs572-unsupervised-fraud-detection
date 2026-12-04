@@ -1,0 +1,19 @@
+rows                                2.848070e+05
+columns                             3.100000e+01
+fraud                               4.920000e+02
+fraud_rate                          1.727486e-03
+missing_values                      0.000000e+00
+duplicate_rows                      1.081000e+03
+duplicate_fraud_rows                1.900000e+01
+hours_covered                       4.799778e+01
+train_rows                          1.993640e+05
+train_fraud                         3.440000e+02
+test_rows                           8.544300e+04
+test_fraud                          1.480000e+02
+train_feature_mean_after_scaling   -9.219002e-19
+train_feature_std_after_scaling     1.000000e+00
+amount_median                       2.200000e+01
+amount_max                          2.569116e+04
+fraud_amount_median                 9.250000e+00
+dtype: float64
+top separating features: {'V17': 7.975, 'V14': 7.394, 'V12': 6.452, 'V10': 5.395, 'V16': 4.837}

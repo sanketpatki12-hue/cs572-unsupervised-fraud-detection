@@ -1,0 +1,22 @@
+model,scenario,frauds,recall_top1pct
+K-Means,S1: amount > 220,169,0.6390532544378699
+K-Means,S2: compromised terminal,1692,0.008865248226950355
+K-Means,S3: compromised customer,808,0.5358910891089109
+PCA recon.,S1: amount > 220,169,0.01775147928994083
+PCA recon.,S2: compromised terminal,1692,0.01182033096926714
+PCA recon.,S3: compromised customer,808,0.30074257425742573
+Isolation Forest,S1: amount > 220,169,0.24260355029585798
+Isolation Forest,S2: compromised terminal,1692,0.0076832151300236405
+Isolation Forest,S3: compromised customer,808,0.38613861386138615
+ECOD,S1: amount > 220,169,0.20710059171597633
+ECOD,S2: compromised terminal,1692,0.0076832151300236405
+ECOD,S3: compromised customer,808,0.35148514851485146
+HBOS,S1: amount > 220,169,0.16568047337278108
+HBOS,S2: compromised terminal,1692,0.011229314420803783
+HBOS,S3: compromised customer,808,0.18688118811881188
+LOF,S1: amount > 220,169,0.3609467455621302
+LOF,S2: compromised terminal,1692,0.008274231678486997
+LOF,S3: compromised customer,808,0.6423267326732673
+Ensemble (IF+ECOD+HBOS),S1: amount > 220,169,0.2781065088757396
+Ensemble (IF+ECOD+HBOS),S2: compromised terminal,1692,0.01004728132387707
+Ensemble (IF+ECOD+HBOS),S3: compromised customer,808,0.3292079207920792

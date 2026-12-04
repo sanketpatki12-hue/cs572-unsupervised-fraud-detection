@@ -1,0 +1,19 @@
+train Jul: 296,928 rows (2620 fraud, 0.88%) | test Aug: 296,559 rows (2669 fraud, 0.90%)
+K-Means                    AP=0.160 ROC=0.638 R@1%=0.208
+PCA recon.                 AP=0.034 ROC=0.593 R@1%=0.100
+Isolation Forest           AP=0.064 ROC=0.627 R@1%=0.137
+ECOD                       AP=0.055 ROC=0.618 R@1%=0.124
+HBOS                       AP=0.026 ROC=0.609 R@1%=0.074
+LOF                        AP=0.155 ROC=0.655 R@1%=0.223
+Ensemble (IF+ECOD+HBOS)    AP=0.054 ROC=0.621 R@1%=0.124
+scenario                 S1: amount > 220  ...  S3: compromised customer
+model                                      ...                          
+ECOD                                0.207  ...                     0.351
+Ensemble (IF+ECOD+HBOS)             0.278  ...                     0.329
+HBOS                                0.166  ...                     0.187
+Isolation Forest                    0.243  ...                     0.386
+K-Means                             0.639  ...                     0.536
+LOF                                 0.361  ...                     0.642
+PCA recon.                          0.018  ...                     0.301
+
+[7 rows x 3 columns]

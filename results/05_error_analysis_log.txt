@@ -1,0 +1,18 @@
+test_frauds                   148.000
+k_top1pct                     854.000
+caught_Isolation Forest        82.000
+caught_ECOD                    98.000
+caught_HBOS                    96.000
+caught_by_all_three            80.000
+caught_by_any                  99.000
+missed_by_all_three            49.000
+median_norm_legit               4.286
+median_norm_fraud_caught       22.088
+median_norm_fraud_missed        8.283
+median_amount_fraud_caught     30.300
+median_amount_fraud_missed     19.040
+dtype: float64
+                       pair  alert_jaccard  shared_frauds
+0  Isolation Forest vs ECOD          0.745             82
+1  Isolation Forest vs HBOS          0.616             80
+2              ECOD vs HBOS          0.708             95

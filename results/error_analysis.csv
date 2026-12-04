@@ -1,0 +1,14 @@
+,value
+test_frauds,148.0
+k_top1pct,854.0
+caught_Isolation Forest,82.0
+caught_ECOD,98.0
+caught_HBOS,96.0
+caught_by_all_three,80.0
+caught_by_any,99.0
+missed_by_all_three,49.0
+median_norm_legit,4.285925490076461
+median_norm_fraud_caught,22.088014498657117
+median_norm_fraud_missed,8.282924690311411
+median_amount_fraud_caught,30.3
+median_amount_fraud_missed,19.04

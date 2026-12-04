@@ -1,0 +1,31 @@
+seed 0 done: K-Means AP=0.144, PCA recon. AP=0.075, Isolation Forest AP=0.127, ECOD AP=0.198, HBOS AP=0.170, LOF AP=0.066, Ensemble (IF+ECOD+HBOS) AP=0.166
+seed 1 done: K-Means AP=0.198, PCA recon. AP=0.301, Isolation Forest AP=0.209, ECOD AP=0.261, HBOS AP=0.245, LOF AP=0.187, Ensemble (IF+ECOD+HBOS) AP=0.252
+seed 2 done: K-Means AP=0.072, PCA recon. AP=0.256, Isolation Forest AP=0.146, ECOD AP=0.270, HBOS AP=0.253, LOF AP=0.307, Ensemble (IF+ECOD+HBOS) AP=0.218
+seed 3 done: K-Means AP=0.176, PCA recon. AP=0.039, Isolation Forest AP=0.149, ECOD AP=0.219, HBOS AP=0.224, LOF AP=0.187, Ensemble (IF+ECOD+HBOS) AP=0.197
+seed 4 done: K-Means AP=0.175, PCA recon. AP=0.218, Isolation Forest AP=0.192, ECOD AP=0.244, HBOS AP=0.214, LOF AP=0.135, Ensemble (IF+ECOD+HBOS) AP=0.223
+seed 5 done: K-Means AP=0.166, PCA recon. AP=0.183, Isolation Forest AP=0.180, ECOD AP=0.212, HBOS AP=0.180, LOF AP=0.105, Ensemble (IF+ECOD+HBOS) AP=0.196
+seed 6 done: K-Means AP=0.071, PCA recon. AP=0.245, Isolation Forest AP=0.170, ECOD AP=0.244, HBOS AP=0.212, LOF AP=0.282, Ensemble (IF+ECOD+HBOS) AP=0.218
+seed 7 done: K-Means AP=0.189, PCA recon. AP=0.040, Isolation Forest AP=0.143, ECOD AP=0.246, HBOS AP=0.223, LOF AP=0.319, Ensemble (IF+ECOD+HBOS) AP=0.201
+seed 8 done: K-Means AP=0.054, PCA recon. AP=0.175, Isolation Forest AP=0.096, ECOD AP=0.192, HBOS AP=0.169, LOF AP=0.160, Ensemble (IF+ECOD+HBOS) AP=0.149
+seed 9 done: K-Means AP=0.060, PCA recon. AP=0.038, Isolation Forest AP=0.158, ECOD AP=0.207, HBOS AP=0.191, LOF AP=0.170, Ensemble (IF+ECOD+HBOS) AP=0.192
+model         K-Means  PCA recon.  ...     LOF  Ensemble (IF+ECOD+HBOS)
+AP_mean        0.1306      0.1571  ...  0.1918                   0.2012
+AP_std         0.0589      0.1010  ...  0.0854                   0.0293
+ROC_AUC_mean   0.9531      0.9368  ...  0.9465                   0.9527
+ROC_AUC_std    0.0056      0.0189  ...  0.0110                   0.0073
+P@0.1%_mean    0.2553      0.2871  ...  0.2694                   0.3765
+P@0.1%_std     0.1751      0.1773  ...  0.1108                   0.0627
+R@0.1%_mean    0.1466      0.1649  ...  0.1547                   0.2162
+R@0.1%_std     0.1006      0.1018  ...  0.0637                   0.0360
+P@0.5%_mean    0.1169      0.1316  ...  0.2014                   0.1756
+P@0.5%_std     0.0528      0.0647  ...  0.0564                   0.0138
+R@0.5%_mean    0.3372      0.3797  ...  0.5811                   0.5068
+R@0.5%_std     0.1522      0.1866  ...  0.1626                   0.0399
+P@1%_mean      0.0999      0.0927  ...  0.1232                   0.1130
+P@1%_std       0.0148      0.0317  ...  0.0254                   0.0062
+R@1%_mean      0.5764      0.5351  ...  0.7108                   0.6520
+R@1%_std       0.0851      0.1827  ...  0.1464                   0.0358
+seconds_mean   1.0472      0.0520  ...  5.6473                      NaN
+seconds_std    0.1389      0.0088  ...  0.4657                      NaN
+
+[18 rows x 7 columns]

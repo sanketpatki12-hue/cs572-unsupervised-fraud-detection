@@ -1,0 +1,4 @@
+pair,alert_jaccard,shared_frauds
+Isolation Forest vs ECOD,0.7446373850868233,82
+Isolation Forest vs HBOS,0.6158940397350994,80
+ECOD vs HBOS,0.708,95

@@ -1,0 +1,34 @@
+done: standard scaling, all 30 features
+done: robust scaling
+done: no scaling
+done: drop Time
+done: drop 1,081 duplicate rows
+done: n_estimators=100
+done: n_estimators=500
+done: max_samples=4096
+done: n_bins=10
+done: n_bins=50
+                                                                 AP_mean  ...  R@1%_std
+group        variant                           model                      ...          
+Default      standard scaling, all 30 features Isolation Forest    0.165  ...     0.077
+                                               ECOD                0.238  ...     0.025
+                                               HBOS                0.221  ...     0.042
+Scaling      robust scaling                    Isolation Forest    0.165  ...     0.077
+                                               ECOD                0.238  ...     0.025
+                                               HBOS                0.280  ...     0.039
+             no scaling                        Isolation Forest    0.165  ...     0.077
+                                               ECOD                0.238  ...     0.025
+                                               HBOS                0.186  ...     0.035
+Features     drop Time                         Isolation Forest    0.179  ...     0.053
+                                               ECOD                0.238  ...     0.023
+                                               HBOS                0.212  ...     0.038
+Data         drop 1,081 duplicate rows         Isolation Forest    0.118  ...     0.024
+                                               ECOD                0.180  ...     0.017
+                                               HBOS                0.168  ...     0.029
+IF trees     n_estimators=100                  Isolation Forest    0.170  ...     0.094
+             n_estimators=500                  Isolation Forest    0.154  ...     0.044
+IF subsample max_samples=4096                  Isolation Forest    0.285  ...     0.040
+HBOS bins    n_bins=10                         HBOS                0.291  ...     0.032
+             n_bins=50                         HBOS                0.200  ...     0.035
+
+[20 rows x 6 columns]
