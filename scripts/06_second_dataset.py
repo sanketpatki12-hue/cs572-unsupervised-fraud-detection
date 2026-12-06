@@ -1,4 +1,4 @@
-"""EXTRA (beyond proposal): does the method ranking generalise to a second public dataset?
+"""Stress test: does the method ranking generalise to a second public dataset?
 Simulated card transactions from the ULB Fraud Detection Handbook (Le Borgne et al.).
 Temporal protocol: train on July 2018, test on 1-31 August 2018. Label-free features only.
 Also breaks recall down by the simulator's three fraud scenarios.

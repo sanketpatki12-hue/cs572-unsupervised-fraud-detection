@@ -1,4 +1,4 @@
-"""EXTRA (beyond proposal): deployment-style temporal split on the ULB data.
+"""Stress test: deployment-style temporal split on the ULB data.
 Train on day 1 (Time < 24 h), test on day 2: the model only ever sees the past.
 Time is dropped from the inputs: it is an absolute timestamp, so every day-2 value would lie
 outside the training range and distort distance-based detectors.

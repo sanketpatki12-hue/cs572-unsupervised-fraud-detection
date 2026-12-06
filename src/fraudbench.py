@@ -1,6 +1,5 @@
 """
 fraudbench: shared code for "Beyond Accuracy: Unsupervised Fraud Detection"
-CS 572 Unsupervised Machine Learning, Northern Arizona University, Fall 2026
 Sanket Patki & Dhanush Chowdari
 
 Every detector is fit on features only. Labels are used only after scoring,
@@ -137,7 +136,7 @@ def score_pca(Xtr, Xte, seed=42, n_components=10):
     return ((Xte - recon) ** 2).sum(axis=1)
 
 
-# Basic baselines first, then the proposal's core methods, then the LOF stretch goal.
+# Simple baselines first, then the outlier detectors.
 DETECTORS = {
     "K-Means": score_kmeans,
     "PCA recon.": score_pca,

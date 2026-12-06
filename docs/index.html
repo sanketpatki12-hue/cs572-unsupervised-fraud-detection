@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beyond Accuracy: Unsupervised Fraud Detection</title>
-<meta name="description" content="CS 572 project: six unsupervised anomaly detectors compared on how much fraud they surface under a fixed review budget.">
+<meta name="description" content="Six unsupervised anomaly detectors compared on how much fraud they surface under a fixed review budget.">
 <style>
 :root{--bg:#fff;--ink:#15223B;--mut:#4A5872;--card:#F3F6FA;--line:#DCE3EE;--teal:#0F9D8A;--blue:#2F6FDB;--amber:#B86E00;--pink:#D6456A}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Calibri,sans-serif}
@@ -23,10 +23,10 @@ pre{background:var(--ink);color:#E8F1FF;padding:16px;border-radius:10px;overflow
 footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:56px;padding-top:18px}
 </style></head><body><main>
 <header>
-<div class="k">CS 572 · Unsupervised Machine Learning · NAU · Fall 2026</div>
+<div class="k">Unsupervised anomaly detection · Fraud</div>
 <h1>Beyond Accuracy: Unsupervised Fraud Detection</h1>
 <p class="sub">If fraud investigators can review only a small fraction of transactions, which unsupervised detector puts the most fraud at the top of their queue?</p>
-<div class="team">Sanket Patki · Dhanush Chowdari · Group 7</div>
+<div class="team">Sanket Patki · Dhanush Chowdari</div>
 <div class="btns"><a class="btn p" href="https://github.com/sanketpatki12-hue/cs572-unsupervised-fraud-detection">GitHub repository</a><a class="btn" href="#results">Results</a><a class="btn" href="#run">Run it</a></div>
 </header>
 
@@ -59,7 +59,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-t
 <li>Dropping the duplicate rows lowers every score (ECOD 0.180) without changing the order.</li>
 </ul>
 
-<h2>Extra experiments</h2>
+<h2>Stress tests: does the ranking hold?</h2>
 <p>A deployment-style split (train on day 1, test on day 2, absolute <code>Time</code> dropped) and a second public dataset, the ULB Fraud Detection Handbook simulation (train July, test August 2018, label-free features only).</p>
 <div class="tw"><table><thead><tr><th>Detector</th><th>Day 2 PR-AUC [95% CI]</th><th>Day 2 recall @0.5%</th><th>Dataset 2 PR-AUC</th><th>Dataset 2 recall @1%</th></tr></thead><tbody><tr><td>K-Means</td><td>0.060 [0.050, 0.076]</td><td>15.2%</td><td>0.160</td><td>20.8%</td></tr><tr><td>PCA recon.</td><td>0.034 [0.027, 0.047]</td><td>15.6%</td><td>0.034</td><td>10.0%</td></tr><tr><td>Isolation Forest</td><td>0.098 [0.076, 0.132]</td><td>28.9%</td><td>0.064</td><td>13.7%</td></tr><tr><td>LOF</td><td>0.018 [0.015, 0.022]</td><td>0.5%</td><td>0.155</td><td>22.3%</td></tr><tr><td>HBOS</td><td>0.149 [0.120, 0.193]</td><td>51.2%</td><td>0.026</td><td>7.4%</td></tr><tr><td>ECOD</td><td>0.158 [0.126, 0.209]</td><td>49.3%</td><td>0.055</td><td>12.4%</td></tr><tr><td>Ensemble (IF+ECOD+HBOS)</td><td>0.132 [0.105, 0.176]</td><td>41.7%</td><td>0.054</td><td>12.4%</td></tr></tbody></table></div>
 <div class="call"><b>No universal winner.</b> On the simulated data the ranking flips: K-Means and LOF lead and ECOD / HBOS fall behind, likely because fraud there shows in combinations of features (an amount unusual for that customer) rather than in single-feature tails. Compromised-terminal fraud is invisible to all six detectors.</div>
@@ -72,5 +72,5 @@ cd cs572-unsupervised-fraud-detection
 pip install -r requirements.txt
 python scripts/02_repeated_splits.py   # data downloads automatically</pre>
 
-<footer>Data: ULB Machine Learning Group credit-card fraud dataset (public GitHub mirror of Kaggle <code>mlg-ulb/creditcardfraud</code>) and the ULB Fraud Detection Handbook simulated data. Detectors from scikit-learn and PyOD. <a href="https://github.com/sanketpatki12-hue/cs572-unsupervised-fraud-detection">Source code</a>.</footer>
+<footer>Data: ULB Machine Learning Group credit-card fraud dataset (public GitHub mirror of Kaggle <code>mlg-ulb/creditcardfraud</code>) and the ULB Fraud Detection Handbook simulated data. Detectors from scikit-learn and PyOD. Developed at Northern Arizona University, Fall 2026. <a href="https://github.com/sanketpatki12-hue/cs572-unsupervised-fraud-detection">Source code</a>.</footer>
 </main></body></html>

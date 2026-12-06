@@ -1,4 +1,4 @@
-"""Robustness / sensitivity checks (proposal item): change one setting at a time from the
+"""Robustness / sensitivity checks: change one setting at a time from the
 default protocol and re-run IF, ECOD, HBOS over 5 seeds.
 Output: results/sensitivity.csv
 """
