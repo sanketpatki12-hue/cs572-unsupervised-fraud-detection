@@ -5,7 +5,8 @@ anomaly detectors on one practical question: **which one puts the most fraud at 
 queue?** No detector ever sees a fraud label during training.
 
 **Authors:** Sanket Patki · Dhanush Chowdari  
-**Project page (results and figures):** https://sanketpatki12-hue.github.io/cs572-unsupervised-fraud-detection/
+**Project page (results and figures):** https://sanketpatki12-hue.github.io/cs572-unsupervised-fraud-detection/  
+**Paper:** [`paper/Beyond_Accuracy_Paper.pdf`](paper/Beyond_Accuracy_Paper.pdf)
 
 ## Highlights
 
@@ -29,14 +30,16 @@ train on day 1, test on day 2. Full tables, sensitivity checks and error analysi
 
 ## Data
 
-* **Credit-card fraud (ULB):** 284,807 real European card transactions, 492 fraud (0.17%). Public mirror on GitHub.
+* **Credit-card fraud (ULB):** 284,807 real European card transactions, 492 fraud (0.17%).
+  Source: `https://raw.githubusercontent.com/jbrownlee/Datasets/master/creditcard.csv.zip` (public mirror of Kaggle `mlg-ulb/creditcardfraud`).
 * **Fraud Detection Handbook (ULB):** simulated transactions with labelled fraud scenarios, July–August 2018.
+  Source: `https://github.com/Fraud-Detection-Handbook/simulated-data-transformed` (one file per day).
 
-Both download automatically on first run.
+Both download automatically on first run and are cached in `data/` (not stored in the repository).
 
 ## Run it
 
-One-time setup with conda (works on Intel and Apple-silicon Macs, Linux and Windows):
+One-time setup with conda (works on Intel and Apple-silicon Macs, Linux and Windows). Either `conda env create -f environment.yml`, or:
 
 ```bash
 conda create -n fraud -c conda-forge python=3.11 numpy pandas scipy scikit-learn matplotlib numba -y

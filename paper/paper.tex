@@ -1,0 +1,253 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[letterpaper,top=0.75in,bottom=0.8in,left=0.65in,right=0.65in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage[compact]{titlesec}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlist{leftmargin=*,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\newcommand{\para}[1]{\textbf{#1}\hspace{0.4em}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hd}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}
+\renewcommand{\topfraction}{0.85}\renewcommand{\dbltopfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8}\renewcommand{\dblfloatpagefraction}{0.8}\setcounter{dbltopnumber}{2}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+{\LARGE\bfseries Beyond Accuracy: Unsupervised Fraud Detection\\[2pt] Under a Limited Review Budget\par}
+\vspace{10pt}
+{\large Sanket Patki \quad Dhanush Chowdari\par}
+\vspace{3pt}
+{\small School of Informatics, Computing, and Cyber Systems, Northern Arizona University, Flagstaff, AZ, USA\par}
+\vspace{10pt}
+\end{center}
+\begin{minipage}{\textwidth}
+\small
+\noindent\textbf{Abstract.} Banks flag far more suspicious card transactions than their fraud teams can check by hand, so what matters is whether real fraud appears near the top of the review list. We compare six unsupervised anomaly detectors: two simple baselines (K-Means clustering and PCA reconstruction error) and four outlier detectors (Isolation Forest, ECOD, HBOS and LOF). We test them on a public dataset of 284,807 European card transactions, of which only 0.17\% are fraud, and no detector ever sees a fraud label while learning. Our question is a plain one: if investigators can review only the top 1\% of transactions, how much of the fraud do they catch? Averaged over ten random splits, ECOD is both the most effective and the most consistent. It ranks fraud 46\% better than the best simple baseline (PR-AUC 0.229 vs 0.157) and catches 67\% of all fraud within the top 1\% of alerts. Two stress tests show the limits of this answer. When trained on one day and tested on the next, ECOD and HBOS hold up while LOF collapses. On a second, simulated dataset the ranking reverses, and fraud at compromised payment terminals is missed by every method. The best detector therefore depends on how fraud shows up in the data, and some fraud cannot be seen without customer history.
+
+\vspace{4pt}
+\noindent\textbf{Keywords:} fraud detection, anomaly detection, unsupervised learning, imbalanced data, outlier detection, evaluation metrics
+\end{minipage}
+\vspace{14pt}
+]
+
+\section{Introduction}
+Card fraud is rare, but it is costly, and banks rely on human investigators to confirm it. Automated systems flag suspicious transactions, and investigators review them one by one. Their time is limited, so in practice only a small share of transactions can ever be checked. Confirmed fraud labels also arrive late, often weeks later when a customer disputes a charge, and new fraud schemes have no labels at all. This makes unsupervised methods attractive: they learn what normal activity looks like and flag whatever looks unusual, without needing labelled fraud~\cite{chandola}.
+
+Measuring such a system is harder than it looks. In the dataset we use~\cite{dalpozzolo}, only 0.17\% of transactions are fraud. A system that simply approves everything is 99.83\% accurate and catches no fraud at all. Even the ROC-AUC score, a common alternative, can look excellent while very little fraud reaches the top of the list~\cite{saito}. We therefore evaluate the detectors the way a fraud team would use them. Each detector ranks every transaction from most to least suspicious, and we ask: if investigators review only the top 0.1\%, 0.5\% or 1\% of that list, how much of the fraud do they find?
+
+This paper makes four contributions:
+\begin{enumerate}
+\item A side-by-side comparison of six unsupervised detectors, from simple baselines to purpose-built outlier detectors, run on identical data splits and repeated ten times.
+\item An evaluation built around a fixed review budget, reported in terms a fraud team can act on.
+\item Two stress tests, a next-day test and a second dataset, which show that the best detector changes with the data.
+\item An analysis of the fraud that every detector misses, which points to what unsupervised scoring cannot see.
+\end{enumerate}
+All code, results and figures are public, and every number in this paper can be reproduced from the project repository~\cite{repo}. Section~2 reviews background, Section~3 describes the detectors and measures, Section~4 the data and setup, Section~5 the results, and Section~6 what they mean in practice.
+
+\section{Related Work and Background}
+\para{Unsupervised anomaly detection.}Chandola et al.~\cite{chandola} group anomaly detectors into a few families: those based on distance or clusters, on local density, on statistical models, and on isolating points. The detectors we compare cover each family. Isolation Forest~\cite{iforest} builds random trees that split the data at random points; an unusual transaction tends to be separated after only a few splits. ECOD~\cite{ecod} looks at each feature separately and asks how far into the extreme tail of its distribution a value lies, and it has no settings to tune. HBOS~\cite{hbos} builds a histogram for each feature and gives a high score to values that fall in sparsely filled bins. LOF~\cite{lof} compares how crowded a point's neighbourhood is with the neighbourhoods around it. As simple baselines we use two textbook ideas~\cite{chandola}: the distance from a point to its nearest K-Means cluster centre, and the error left after compressing a point with PCA and rebuilding it. Deep-learning detectors also exist~\cite{pang}, but we focus on these classic methods because they are fast, need no labels to train, and are widely used in practice.
+
+\para{Benchmarks.}Large comparisons warn against expecting one best detector. ADBench~\cite{adbench} tested 30 algorithms on 57 datasets and found that no unsupervised method was statistically better than the others overall. Campos et al.~\cite{campos} showed earlier that the ranking of outlier detectors depends strongly on the dataset and on the evaluation measure.
+
+\para{Measuring results on rare events.}When the positive class is rare, precision-recall curves describe performance more faithfully than ROC curves~\cite{saito}. Fraud-detection practice goes a step further and measures precision within the top-$k$ alerts, because that is the work investigators actually see~\cite{handbook}.
+
+\para{Our position.}We do not propose a new detector. Instead, we test whether the ordering of established detectors holds up across review budgets, over time, and on a second dataset, which is the practical question a fraud team faces when choosing one.
+
+\section{Methodology}
+\begin{table}[t]
+\centering
+\caption{The detectors compared, from simplest to most specialised.}
+\label{tab:detectors}
+\footnotesize
+\begin{tabular}{@{}L{0.92in}L{1.55in}L{0.66in}@{}}
+\toprule
+\textbf{Detector (type)} & \textbf{Flags a transaction when\ldots} & \textbf{Settings}\\
+\midrule
+K-Means (baseline: clustering) & it sits far from every typical group of transactions & 8 clusters\\
+PCA (baseline: compression) & it cannot be rebuilt well from the main patterns in the data & 10 components\\
+Isolation Forest (isolation) & random splits separate it from the rest very quickly & 200 trees\\
+ECOD (statistical tails) & its values sit in the extreme tails of individual features & none needed\\
+HBOS (histograms) & its values fall in rarely seen ranges of individual features & 20 bins\\
+LOF (local density) & its neighbourhood is much emptier than its neighbours' & 35 neighbours\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.png}
+\caption{How every detector is evaluated. Fraud labels are hidden from the detectors and used only in the last step, to count how much fraud investigators would find in their review queue.}
+\label{fig:pipeline}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/data_after_preprocessing.png}
+\caption{The main dataset after preprocessing. Left: transaction amounts. Middle: hour of day. Right: the three features that separate fraud most clearly, after rescaling.}
+\label{fig:data}
+\end{figure*}
+\begin{table*}[t]
+\centering
+\caption{Main comparison on the real dataset, averaged over ten random splits ($\pm$ one standard deviation). Higher is better in every column except run time.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Detector} & \textbf{PR-AUC} & \hd{\textbf{Fraud caught,}\\\textbf{top 0.5\%}} & \hd{\textbf{Fraud caught,}\\\textbf{top 1\%}} & \hd{\textbf{Hit rate,}\\\textbf{top 1\%}} & \textbf{ROC-AUC} & \hd{\textbf{Run}\\\textbf{time (s)}}\\
+\midrule
+\textbf{ECOD} & \textbf{0.229 $\pm$ 0.027} & 54.8\% & 67.3\% $\pm$ 3.5 & 11.7\% & 0.950 & 5.3\\
+HBOS & 0.208 $\pm$ 0.030 & 52.4\% & 65.4\% $\pm$ 3.7 & 11.3\% & 0.953 & 0.6\\
+LOF & 0.192 $\pm$ 0.085 & \textbf{58.1\%} & \textbf{71.1\% $\pm$ 14.6} & \textbf{12.3\%} & 0.946 & 5.6\\
+Isolation Forest & 0.157 $\pm$ 0.033 & 42.9\% & 58.6\% $\pm$ 6.5 & 10.2\% & 0.950 & 1.2\\
+PCA (baseline) & 0.157 $\pm$ 0.101 & 38.0\% & 53.5\% $\pm$ 18.3 & 9.3\% & 0.937 & 0.1\\
+K-Means (baseline) & 0.131 $\pm$ 0.059 & 33.7\% & 57.6\% $\pm$ 8.5 & 10.0\% & 0.953 & 1.0\\
+\midrule
+Ensemble (IF + ECOD + HBOS) & 0.201 $\pm$ 0.029 & 50.7\% & 65.2\% $\pm$ 3.6 & 11.3\% & 0.953 & --\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[t]
+\centering
+\caption{Stress tests. Next day: trained on day 1, tested on day 2 of the real data (random ranking = 0.002). Second dataset: trained on July, tested on August of the simulated data (random ranking = 0.009).}
+\label{tab:stress}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Detector} & \hd{\textbf{Next day:}\\\textbf{PR-AUC (95\% range)}} & \hd{\textbf{Next day: fraud}\\\textbf{caught, top 1\%}} & \hd{\textbf{Second dataset:}\\\textbf{PR-AUC}} & \hd{\textbf{Second dataset: fraud}\\\textbf{caught, top 1\%}}\\
+\midrule
+ECOD & \textbf{0.158} (0.126--0.209) & \textbf{65.4\%} & 0.055 & 12.4\%\\
+HBOS & 0.149 (0.120--0.193) & \textbf{65.4\%} & 0.026 & 7.4\%\\
+Isolation Forest & 0.098 (0.076--0.132) & 48.3\% & 0.064 & 13.7\%\\
+LOF & 0.018 (0.015--0.022) & 4.7\% & 0.155 & \textbf{22.3\%}\\
+PCA (baseline) & 0.034 (0.027--0.047) & 35.1\% & 0.034 & 10.0\%\\
+K-Means (baseline) & 0.060 (0.050--0.076) & 56.4\% & \textbf{0.160} & 20.8\%\\
+\bottomrule
+\end{tabular}
+\end{table*}
+Every detector follows the same three steps. It learns what normal transactions look like from training data, without any fraud labels. It then gives each test transaction a suspicion score. Finally, transactions are sorted from most to least suspicious, the way an alert queue would be. Labels are used only at the very end, to check how much fraud landed near the top (Figure~\ref{fig:pipeline}).
+
+\subsection{The six detectors}
+Table~\ref{tab:detectors} summarises the detectors, from simplest to most specialised. We also tested a simple ensemble that averages the rankings of Isolation Forest, ECOD and HBOS. The detectors were implemented with scikit-learn~\cite{sklearn} and PyOD~\cite{pyod}. To keep run times practical, LOF learns from a random sample of 20,000 training transactions; the other detectors use all of them.
+
+
+
+\subsection{What we measure}
+We report results in terms of the review queue. With 85,443 transactions in each test set, a 1\% budget means investigators check the 854 most suspicious ones.
+\begin{itemize}
+\item \textbf{Fraud caught (recall) at a budget:} of all the fraud in the test data, the share that appears in the top 0.1\%, 0.5\% or 1\% of the list. This is our headline measure.
+\item \textbf{Hit rate (precision) at a budget:} of the alerts investigators review, the share that are actually fraud.
+\item \textbf{PR-AUC:} a single score for how well fraud is concentrated at the top of the list across all list lengths. A perfect ranking scores 1; a random ranking scores the fraud rate, about 0.002. This is our main summary score.
+\item \textbf{ROC-AUC:} reported for comparison, because it is widely used even though it can hide differences on rare events~\cite{saito}.
+\item \textbf{Run time:} seconds to learn and to score one test set.
+\end{itemize}
+Because each test set holds only about 148 fraud cases, one split can be lucky or unlucky. We therefore repeat every experiment on ten different random splits and report the average and the spread (standard deviation).
+
+\section{Datasets and Experimental Setup}
+\subsection{Datasets}
+\para{Real card transactions (main dataset).}The ULB credit-card fraud dataset~\cite{dalpozzolo} holds 284,807 transactions made by European cardholders over two days in September 2013, of which 492 (0.17\%) are fraud. To protect customers, 28 of the features (V1 to V28) were anonymised by the bank before release, so they cannot be read in business terms. The remaining two are the amount and the time since the first transaction. There are no missing values. We kept 1,081 exact duplicate rows and tested removing them separately.
+
+\para{Simulated card transactions (second dataset).}The Fraud Detection Handbook~\cite{handbook} provides simulated transactions with three kinds of planted fraud: purchases over \$220, every purchase at a compromised payment terminal, and unusually large purchases on a compromised customer's card. We train on July 2018 (296,928 transactions) and test on August 2018 (296,559 transactions, 2,669 or 0.90\% fraud). The features describe the amount, whether it is night or weekend, and how much each customer and terminal has been used over the past 1, 7 and 30 days. We left out the handbook's terminal-risk features, because they are computed from fraud labels and would let label information leak into an unsupervised method.
+
+\subsection{Preprocessing}
+On the main dataset we remove the fraud label from the inputs and split the data 70/30, keeping the same fraud share on both sides. Each training set has 199,364 transactions (344 fraud) and each test set 85,443 (148 fraud). Every feature is then rescaled to a common range using statistics from the training set only, so nothing about the test set leaks into training. Figure~\ref{fig:data} shows the data after these steps: fraud tends to involve small amounts (median \$9 versus \$22), happens relatively more often at night, and sits far from normal on a few anonymised features.
+
+
+
+\subsection{Experiments}
+
+\begin{enumerate}
+\item \textbf{Main comparison:} all six detectors and the ensemble on ten random 70/30 splits.
+\item \textbf{Sensitivity checks:} ten variations run on five splits each, covering the scaling method, removing the time feature or the duplicate rows, and different settings for Isolation Forest and HBOS.
+\item \textbf{Next-day test:} train on the first 24 hours (144,786 transactions, 281 fraud) and test on the second day (140,021 transactions, 211 fraud), as a deployed system would. The time feature is dropped here because it only counts seconds since the start. We give 95\% confidence ranges by resampling the test set 500 times.
+\item \textbf{Second dataset:} train on July and test on August of the simulated data.
+\item \textbf{Error analysis:} on one split, compare which fraud cases appear in the top-1\% queues of Isolation Forest, ECOD and HBOS.
+\end{enumerate}
+All experiments ran on a 2-core machine with fixed random seeds, and one script reproduces each result~\cite{repo}.
+
+\section{Results}
+\subsection{Main comparison}
+ECOD puts the most fraud at the top of the list and is the most consistent detector (Table~\ref{tab:main}). Its PR-AUC of 0.229 is 46\% higher than the best simple baseline (PCA, 0.157) and 76\% higher than K-Means. With a 1\% review budget, ECOD's queue holds 67\% of all fraud, and about one alert in nine is real fraud. ECOD had the best PR-AUC on 5 of the 10 splits, more than any other detector.
+
+
+
+Three further points stand out. First, ROC-AUC barely separates the detectors: all six score between 0.937 and 0.953, and K-Means ties for the highest ROC-AUC while having the lowest PR-AUC. Second, LOF catches the most fraud on average at the larger budgets, but it is also the least predictable, varying by about 15 percentage points from one split to the next (Figure~\ref{fig:splits}). Third, the ensemble did not beat ECOD alone, because the three detectors largely flag the same cases (Section~5.4).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/per_split_pr_auc.png}
+\caption{PR-AUC of each detector on each of the ten splits (dots) and the average (bar). The simple baselines and LOF swing widely; ECOD and HBOS are tight.}
+\label{fig:splits}
+\end{figure}
+
+\subsection{Sensitivity checks}
+ECOD's result did not change at all with the scaling method or with removing the time feature (PR-AUC 0.238 on these five splits), since it has no settings and treats each feature on its own. Tuned versions of the other detectors can do better: HBOS with 10 bins reached 0.291 and Isolation Forest with larger subsamples 0.285. However, finding those settings required the fraud labels, which an unsupervised system would not have. Removing the 1,081 duplicate rows lowered every score (ECOD 0.180, HBOS 0.168, Isolation Forest 0.118) but kept the same order.
+
+\subsection{Stress tests}
+
+
+\para{Next day.}ECOD and HBOS stay on top and their ranges overlap, so they are effectively tied (Table~\ref{tab:stress}). LOF collapses, from 0.192 on random splits to 0.018. We confirmed this is not caused by the time feature (it was removed) or by LOF's training sample (other samples and fewer neighbours also fail); the exact cause remains open.
+
+\para{Second dataset.}The order reverses: K-Means (0.160) and LOF (0.155) lead, while ECOD (0.055) and HBOS (0.026) fall to the bottom. Splitting by fraud type explains much of this. Large purchases over \$220 are easiest, and K-Means catches 64\% of them in its top 1\%. On compromised customer cards LOF catches 64\%. But fraud at compromised terminals, 63\% of all simulated fraud, is caught at about 1\% by every detector, no better than chance.
+
+\subsection{What the detectors miss}
+On one split, the top-1\% queues of ECOD, HBOS and Isolation Forest caught 98, 96 and 82 of the 148 fraud cases. 80 cases were caught by all three, and 49 were missed by all three. Figure~\ref{fig:missed} shows why: missed fraud looks much more like normal activity. Measured as distance from the centre of the data, missed fraud has a median of 8.3, close to legitimate transactions (4.3), while caught fraud sits far out at 22.1.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/caught_vs_missed.png}
+\caption{Distance from the centre of the data for legitimate transactions, fraud caught in a top-1\% queue, and fraud missed by all three detectors (log scale).}
+\label{fig:missed}
+\end{figure}
+
+\section{Discussion}
+\para{What a fraud team should take from this.}On data like the real card dataset, ECOD is a sensible default. It found the most fraud, varied least between splits, held up on the next day's transactions, and needs no tuning. HBOS is a close second and runs about eight times faster, which matters at larger volumes.
+
+\para{Why the winner changes.}ECOD and HBOS judge each feature on its own, so they catch fraud that is extreme on at least one feature. In the real dataset fraud shows up exactly that way, deep in the tails of a few anonymised features (Figure~\ref{fig:data}). In the simulated data, fraud is defined by combinations, such as an amount that is unusual for that particular customer. K-Means and LOF measure distance across all features together, so they see these cases better. This matches the broader finding that no single unsupervised detector wins everywhere~\cite{adbench,campos}. In practice, a team should test several detectors on its own data before choosing one.
+
+\para{Why the measure matters.}Judged by ROC-AUC, the six detectors look almost identical. Judged by how much fraud reaches the review queue, the best scores 46\% higher than the best simple baseline. This supports measuring what investigators actually see rather than overall accuracy~\cite{saito,handbook}.
+
+\para{What unsupervised scoring cannot see.}The frauds that every detector missed look like ordinary transactions. Fraud at compromised terminals is the clearest case: each purchase is normal on its own, and only the history of the terminal reveals the problem. Catching these cases needs context, such as how a terminal or customer has behaved recently, or the few confirmed labels that do become available over time.
+
+\para{Limitations.}The real dataset is from 2013, covers only two days, and its anonymised features prevent a business explanation of the results. Each test split holds only about 148 fraud cases, so single results are noisy; we reduced this by averaging ten splits. The second dataset is simulated, so its fraud patterns are designed rather than observed. LOF learned from a 20,000-row sample, the cause of its next-day failure is still unexplained, and we did not test deep-learning detectors. Finally, the settings that let HBOS and Isolation Forest beat ECOD were found using labels, and choosing them without labels remains an open question.
+
+\section{Conclusion}
+We compared six unsupervised detectors on the question a fraud team actually faces: if only a small share of transactions can be reviewed, which detector puts the most fraud in front of investigators? On real card data, ECOD is the best and steadiest choice, catching 67\% of fraud within the top 1\% of alerts and beating the best simple baseline by 46\%. Two stress tests set limits on that answer. The result holds on the next day's data, but on a second dataset the ranking reverses, and some fraud is invisible to every detector. Future work should explore ways to tune detectors without labels, add customer and terminal history so that fraud which looks normal on its own can be found, and test whether these findings hold on more recent real-world data.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{chandola} V. Chandola, A. Banerjee, and V. Kumar, ``Anomaly detection: A survey,'' \emph{ACM Computing Surveys}, vol.~41, no.~3, pp.~15:1--15:58, 2009.
+\bibitem{dalpozzolo} A. Dal Pozzolo, O. Caelen, R.~A. Johnson, and G. Bontempi, ``Calibrating probability with undersampling for unbalanced classification,'' in \emph{Proc. IEEE Symposium Series on Computational Intelligence (SSCI)}, 2015, pp.~159--166.
+\bibitem{saito} T. Saito and M. Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,'' \emph{PLoS ONE}, vol.~10, no.~3, e0118432, 2015.
+\bibitem{iforest} F.~T. Liu, K.~M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \emph{Proc. IEEE International Conference on Data Mining (ICDM)}, 2008, pp.~413--422.
+\bibitem{ecod} Z. Li, Y. Zhao, X. Hu, N. Botta, C. Ionescu, and G.~H. Chen, ``ECOD: Unsupervised outlier detection using empirical cumulative distribution functions,'' \emph{IEEE Transactions on Knowledge and Data Engineering}, vol.~35, no.~12, pp.~12181--12193, 2023.
+\bibitem{hbos} M. Goldstein and A. Dengel, ``Histogram-based outlier score (HBOS): A fast unsupervised anomaly detection algorithm,'' in \emph{KI-2012: Poster and Demo Track}, 2012, pp.~59--63.
+\bibitem{lof} M.~M. Breunig, H.-P. Kriegel, R.~T. Ng, and J. Sander, ``LOF: Identifying density-based local outliers,'' in \emph{Proc. ACM SIGMOD International Conference on Management of Data}, 2000, pp.~93--104.
+\bibitem{pang} G. Pang, C. Shen, L. Cao, and A. van den Hengel, ``Deep learning for anomaly detection: A review,'' \emph{ACM Computing Surveys}, vol.~54, no.~2, pp.~38:1--38:38, 2021.
+\bibitem{adbench} S. Han, X. Hu, H. Huang, M. Jiang, and Y. Zhao, ``ADBench: Anomaly detection benchmark,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track}, 2022.
+\bibitem{campos} G.~O. Campos, A. Zimek, J. Sander, R.~J.~G.~B. Campello, B. Micenkov\'a, E. Schubert, I. Assent, and M.~E. Houle, ``On the evaluation of unsupervised outlier detection: Measures, datasets, and an empirical study,'' \emph{Data Mining and Knowledge Discovery}, vol.~30, no.~4, pp.~891--927, 2016.
+\bibitem{handbook} Y.-A. Le Borgne, W. Siblini, B. Lebichot, and G. Bontempi, \emph{Reproducible Machine Learning for Credit Card Fraud Detection -- Practical Handbook}. Universit\'e Libre de Bruxelles, 2022. [Online]. Available: \url{https://github.com/Fraud-Detection-Handbook/fraud-detection-handbook}
+\bibitem{sklearn} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+\bibitem{pyod} Y. Zhao, Z. Nasrullah, and Z. Li, ``PyOD: A Python toolbox for scalable outlier detection,'' \emph{Journal of Machine Learning Research}, vol.~20, no.~96, pp.~1--7, 2019.
+\bibitem{repo} S. Patki and D. Chowdari, ``Beyond Accuracy: Unsupervised Fraud Detection,'' project repository, 2026. [Online]. Available: \url{https://github.com/sanketpatki12-hue/cs572-unsupervised-fraud-detection}
+\end{thebibliography}
+
+\end{document}
