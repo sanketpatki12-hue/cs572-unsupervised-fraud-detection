@@ -69,8 +69,10 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-t
 <h2 id="run">Run it</h2>
 <pre>git clone https://github.com/sanketpatki12-hue/cs572-unsupervised-fraud-detection.git
 cd cs572-unsupervised-fraud-detection
-pip install -r requirements.txt
-python scripts/02_repeated_splits.py   # data downloads automatically</pre>
+conda create -n fraud -c conda-forge python=3.11 numpy pandas scipy scikit-learn matplotlib numba -y
+conda activate fraud
+pip install pyod
+python scripts/02_repeated_splits.py</pre>
 
 <footer>Data: ULB Machine Learning Group credit-card fraud dataset (public GitHub mirror of Kaggle <code>mlg-ulb/creditcardfraud</code>) and the ULB Fraud Detection Handbook simulated data. Detectors from scikit-learn and PyOD. Developed at Northern Arizona University, Fall 2026. <a href="https://github.com/sanketpatki12-hue/cs572-unsupervised-fraud-detection">Source code</a>.</footer>
 </main></body></html>

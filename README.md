@@ -36,9 +36,18 @@ Both download automatically on first run.
 
 ## Run it
 
+One-time setup with conda (works on Intel and Apple-silicon Macs, Linux and Windows):
+
 ```bash
-pip install -r requirements.txt
-python scripts/02_repeated_splits.py     # main comparison (~20 min on 2 CPU cores)
+conda create -n fraud -c conda-forge python=3.11 numpy pandas scipy scikit-learn matplotlib numba -y
+conda activate fraud
+pip install pyod
+```
+
+Then run the main comparison (about 10–20 minutes; the data downloads on first run):
+
+```bash
+python scripts/02_repeated_splits.py
 ```
 
 Each script in `scripts/` reproduces one result or figure; `src/fraudbench.py` holds the data loaders,
